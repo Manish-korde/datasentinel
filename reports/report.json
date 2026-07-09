@@ -1,0 +1,714 @@
+{
+  "basic_info": {
+    "filename": "full.csv",
+    "encoding": "utf_8",
+    "file_size_kb": 227.7,
+    "num_rows": 1309,
+    "num_columns": 21,
+    "memory_usage_kb": 999.98
+  },
+  "column_info": [
+    {
+      "column": "PassengerId",
+      "dtype": "int64",
+      "missing": 0,
+      "unique": 1309,
+      "examples": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "column": "Survived",
+      "dtype": "float64",
+      "missing": 418,
+      "unique": 2,
+      "examples": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "column": "Pclass",
+      "dtype": "int64",
+      "missing": 0,
+      "unique": 3,
+      "examples": [
+        3,
+        1,
+        2
+      ]
+    },
+    {
+      "column": "Name",
+      "dtype": "str",
+      "missing": 0,
+      "unique": 1307,
+      "examples": [
+        "Braund, Mr. Owen Harris",
+        "Cumings, Mrs. John Bradley (Florence Briggs Thayer)",
+        "Heikkinen, Miss. Laina"
+      ]
+    },
+    {
+      "column": "Sex",
+      "dtype": "str",
+      "missing": 0,
+      "unique": 2,
+      "examples": [
+        "male",
+        "female"
+      ]
+    },
+    {
+      "column": "Age",
+      "dtype": "float64",
+      "missing": 263,
+      "unique": 98,
+      "examples": [
+        22.0,
+        38.0,
+        26.0
+      ]
+    },
+    {
+      "column": "SibSp",
+      "dtype": "int64",
+      "missing": 0,
+      "unique": 7,
+      "examples": [
+        1,
+        0,
+        3
+      ]
+    },
+    {
+      "column": "Parch",
+      "dtype": "int64",
+      "missing": 0,
+      "unique": 8,
+      "examples": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "column": "Ticket",
+      "dtype": "str",
+      "missing": 0,
+      "unique": 929,
+      "examples": [
+        "A/5 21171",
+        "PC 17599",
+        "STON/O2. 3101282"
+      ]
+    },
+    {
+      "column": "Fare",
+      "dtype": "float64",
+      "missing": 1,
+      "unique": 281,
+      "examples": [
+        7.25,
+        71.2833,
+        7.925
+      ]
+    },
+    {
+      "column": "Cabin",
+      "dtype": "str",
+      "missing": 1014,
+      "unique": 186,
+      "examples": [
+        "C85",
+        "C123",
+        "E46"
+      ]
+    },
+    {
+      "column": "Embarked",
+      "dtype": "str",
+      "missing": 2,
+      "unique": 3,
+      "examples": [
+        "S",
+        "C",
+        "Q"
+      ]
+    },
+    {
+      "column": "WikiId",
+      "dtype": "float64",
+      "missing": 5,
+      "unique": 1304,
+      "examples": [
+        691.0,
+        90.0,
+        865.0
+      ]
+    },
+    {
+      "column": "Name_wiki",
+      "dtype": "str",
+      "missing": 5,
+      "unique": 1303,
+      "examples": [
+        "Braund, Mr. Owen Harris",
+        "Cumings, Mrs. Florence Briggs (n\u00e9e Thayer)",
+        "Heikkinen, Miss Laina"
+      ]
+    },
+    {
+      "column": "Age_wiki",
+      "dtype": "float64",
+      "missing": 7,
+      "unique": 78,
+      "examples": [
+        22.0,
+        35.0,
+        26.0
+      ]
+    },
+    {
+      "column": "Hometown",
+      "dtype": "str",
+      "missing": 5,
+      "unique": 566,
+      "examples": [
+        "Bridgerule, Devon, England",
+        "New York, New York, US",
+        "Jyv\u00e4skyl\u00e4, Finland"
+      ]
+    },
+    {
+      "column": "Boarded",
+      "dtype": "str",
+      "missing": 5,
+      "unique": 4,
+      "examples": [
+        "Southampton",
+        "Cherbourg",
+        "Queenstown"
+      ]
+    },
+    {
+      "column": "Destination",
+      "dtype": "str",
+      "missing": 5,
+      "unique": 291,
+      "examples": [
+        "Qu'Appelle Valley, Saskatchewan, Canada",
+        "New York, New York, US",
+        "New York City"
+      ]
+    },
+    {
+      "column": "Lifeboat",
+      "dtype": "str",
+      "missing": 807,
+      "unique": 24,
+      "examples": [
+        "4",
+        "14?",
+        "D"
+      ]
+    },
+    {
+      "column": "Body",
+      "dtype": "str",
+      "missing": 1179,
+      "unique": 130,
+      "examples": [
+        "175MB",
+        "322M",
+        "38MB"
+      ]
+    },
+    {
+      "column": "Class",
+      "dtype": "float64",
+      "missing": 5,
+      "unique": 3,
+      "examples": [
+        3.0,
+        1.0,
+        2.0
+      ]
+    }
+  ],
+  "missing_values": [
+    {
+      "column": "Body",
+      "missing_count": 1179,
+      "missing_pct": 90.07
+    },
+    {
+      "column": "Cabin",
+      "missing_count": 1014,
+      "missing_pct": 77.46
+    },
+    {
+      "column": "Lifeboat",
+      "missing_count": 807,
+      "missing_pct": 61.65
+    },
+    {
+      "column": "Survived",
+      "missing_count": 418,
+      "missing_pct": 31.93
+    },
+    {
+      "column": "Age",
+      "missing_count": 263,
+      "missing_pct": 20.09
+    },
+    {
+      "column": "Age_wiki",
+      "missing_count": 7,
+      "missing_pct": 0.53
+    },
+    {
+      "column": "WikiId",
+      "missing_count": 5,
+      "missing_pct": 0.38
+    },
+    {
+      "column": "Name_wiki",
+      "missing_count": 5,
+      "missing_pct": 0.38
+    },
+    {
+      "column": "Hometown",
+      "missing_count": 5,
+      "missing_pct": 0.38
+    },
+    {
+      "column": "Boarded",
+      "missing_count": 5,
+      "missing_pct": 0.38
+    },
+    {
+      "column": "Destination",
+      "missing_count": 5,
+      "missing_pct": 0.38
+    },
+    {
+      "column": "Class",
+      "missing_count": 5,
+      "missing_pct": 0.38
+    },
+    {
+      "column": "Embarked",
+      "missing_count": 2,
+      "missing_pct": 0.15
+    },
+    {
+      "column": "Fare",
+      "missing_count": 1,
+      "missing_pct": 0.08
+    }
+  ],
+  "duplicate_rows": {
+    "duplicate_row_count": 0
+  },
+  "duplicate_columns": [],
+  "numeric_stats": {
+    "PassengerId": {
+      "count": 1309.0,
+      "mean": 655.0,
+      "std": 378.0201,
+      "min": 1.0,
+      "25%": 328.0,
+      "50%": 655.0,
+      "75%": 982.0,
+      "max": 1309.0
+    },
+    "Survived": {
+      "count": 891.0,
+      "mean": 0.3838,
+      "std": 0.4866,
+      "min": 0.0,
+      "25%": 0.0,
+      "50%": 0.0,
+      "75%": 1.0,
+      "max": 1.0
+    },
+    "Pclass": {
+      "count": 1309.0,
+      "mean": 2.2949,
+      "std": 0.8378,
+      "min": 1.0,
+      "25%": 2.0,
+      "50%": 3.0,
+      "75%": 3.0,
+      "max": 3.0
+    },
+    "Age": {
+      "count": 1046.0,
+      "mean": 29.8811,
+      "std": 14.4135,
+      "min": 0.17,
+      "25%": 21.0,
+      "50%": 28.0,
+      "75%": 39.0,
+      "max": 80.0
+    },
+    "SibSp": {
+      "count": 1309.0,
+      "mean": 0.4989,
+      "std": 1.0417,
+      "min": 0.0,
+      "25%": 0.0,
+      "50%": 0.0,
+      "75%": 1.0,
+      "max": 8.0
+    },
+    "Parch": {
+      "count": 1309.0,
+      "mean": 0.385,
+      "std": 0.8656,
+      "min": 0.0,
+      "25%": 0.0,
+      "50%": 0.0,
+      "75%": 0.0,
+      "max": 9.0
+    },
+    "Fare": {
+      "count": 1308.0,
+      "mean": 33.2955,
+      "std": 51.7587,
+      "min": 0.0,
+      "25%": 7.8958,
+      "50%": 14.4542,
+      "75%": 31.275,
+      "max": 512.3292
+    },
+    "WikiId": {
+      "count": 1304.0,
+      "mean": 658.5345,
+      "std": 380.3774,
+      "min": 1.0,
+      "25%": 326.75,
+      "50%": 661.5,
+      "75%": 987.25,
+      "max": 1314.0
+    },
+    "Age_wiki": {
+      "count": 1302.0,
+      "mean": 29.4158,
+      "std": 13.759,
+      "min": 0.17,
+      "25%": 21.0,
+      "50%": 28.0,
+      "75%": 37.75,
+      "max": 74.0
+    },
+    "Class": {
+      "count": 1304.0,
+      "mean": 2.2914,
+      "std": 0.8409,
+      "min": 1.0,
+      "25%": 1.75,
+      "50%": 3.0,
+      "75%": 3.0,
+      "max": 3.0
+    }
+  },
+  "categorical_stats": {
+    "Name": {
+      "unique_count": 1307,
+      "most_frequent": "Connolly, Miss. Kate",
+      "most_frequent_count": 2,
+      "value_counts": {
+        "Connolly, Miss. Kate": 2,
+        "Kelly, Mr. James": 2,
+        "Braund, Mr. Owen Harris": 1,
+        "Cumings, Mrs. John Bradley (Florence Briggs Thayer)": 1,
+        "Heikkinen, Miss. Laina": 1,
+        "Futrelle, Mrs. Jacques Heath (Lily May Peel)": 1,
+        "Allen, Mr. William Henry": 1,
+        "Moran, Mr. James": 1,
+        "McCarthy, Mr. Timothy J": 1,
+        "Palsson, Master. Gosta Leonard": 1
+      }
+    },
+    "Sex": {
+      "unique_count": 2,
+      "most_frequent": "male",
+      "most_frequent_count": 843,
+      "value_counts": {
+        "male": 843,
+        "female": 466
+      }
+    },
+    "Ticket": {
+      "unique_count": 929,
+      "most_frequent": "CA. 2343",
+      "most_frequent_count": 11,
+      "value_counts": {
+        "CA. 2343": 11,
+        "CA 2144": 8,
+        "1601": 8,
+        "347082": 7,
+        "347077": 7,
+        "3101295": 7,
+        "S.O.C. 14879": 7,
+        "PC 17608": 7,
+        "382652": 6,
+        "19950": 6
+      }
+    },
+    "Cabin": {
+      "unique_count": 186,
+      "most_frequent": "C23 C25 C27",
+      "most_frequent_count": 6,
+      "value_counts": {
+        "C23 C25 C27": 6,
+        "G6": 5,
+        "B57 B59 B63 B66": 5,
+        "F33": 4,
+        "F2": 4,
+        "F4": 4,
+        "C78": 4,
+        "D": 4,
+        "C22 C26": 4,
+        "B96 B98": 4
+      }
+    },
+    "Embarked": {
+      "unique_count": 3,
+      "most_frequent": "S",
+      "most_frequent_count": 914,
+      "value_counts": {
+        "S": 914,
+        "C": 270,
+        "Q": 123
+      }
+    },
+    "Name_wiki": {
+      "unique_count": 1303,
+      "most_frequent": "Kelly, Mr. James",
+      "most_frequent_count": 2,
+      "value_counts": {
+        "Kelly, Mr. James": 2,
+        "Braund, Mr. Owen Harris": 1,
+        "Cumings, Mrs. Florence Briggs (n\u00e9e Thayer)": 1,
+        "Heikkinen, Miss Laina": 1,
+        "Futrelle, Mrs. Lily May (n\u00e9e Peel)": 1,
+        "Allen, Mr. William Henry": 1,
+        "Doherty, Mr. William John (aka \"James Moran\")": 1,
+        "McCarthy, Mr. Timothy J.": 1,
+        "P\u00e5lsson, Master G\u00f6sta Leonard": 1,
+        "Johnson, Mrs. Elisabeth Vilhelmina (n\u00e9e Berg)": 1
+      }
+    },
+    "Hometown": {
+      "unique_count": 566,
+      "most_frequent": "New York, New York, US",
+      "most_frequent_count": 70,
+      "value_counts": {
+        "New York, New York, US": 70,
+        "London, England": 49,
+        "London, England, UK": 30,
+        "Paris, France": 23,
+        "Montreal, Quebec, Canada": 20,
+        "Hard\u00eene, Lebanon": 17,
+        "Unknown, Bulgaria": 16,
+        "Philadelphia, Pennsylvania, US": 15,
+        "Peterborough, Cambridgeshire, England": 11,
+        "Athlone, Westmeath, Ireland": 9
+      }
+    },
+    "Boarded": {
+      "unique_count": 4,
+      "most_frequent": "Southampton",
+      "most_frequent_count": 916,
+      "value_counts": {
+        "Southampton": 916,
+        "Cherbourg": 259,
+        "Queenstown": 119,
+        "Belfast": 10
+      }
+    },
+    "Destination": {
+      "unique_count": 291,
+      "most_frequent": "New York City",
+      "most_frequent_count": 234,
+      "value_counts": {
+        "New York City": 234,
+        "New York, New York, US": 127,
+        "Chicago, Illinois, US": 75,
+        "Montreal, Quebec, Canada": 37,
+        "Detroit, Michigan, US": 28,
+        "Philadelphia, Pennsylvania, US": 25,
+        "Brooklyn, New York, US": 25,
+        "Winnipeg, Manitoba, Canada": 18,
+        "Jacksonville, Florida, US": 16,
+        "Ottawa, Ontario, Canada": 14
+      }
+    },
+    "Lifeboat": {
+      "unique_count": 24,
+      "most_frequent": "13",
+      "most_frequent_count": 42,
+      "value_counts": {
+        "13": 42,
+        "C": 41,
+        "15": 38,
+        "14": 34,
+        "4": 31,
+        "10": 29,
+        "5": 29,
+        "3": 26,
+        "11": 26,
+        "9": 26
+      }
+    },
+    "Body": {
+      "unique_count": 130,
+      "most_frequent": "175MB",
+      "most_frequent_count": 1,
+      "value_counts": {
+        "175MB": 1,
+        "322M": 1,
+        "38MB": 1,
+        "234MB": 1,
+        "181MB": 1,
+        "309M": 1,
+        "140MB": 1,
+        "240{?}MB": 1,
+        "283MB": 1,
+        "169MB": 1
+      }
+    }
+  },
+  "correlation": {
+    "PassengerId": {
+      "PassengerId": 1.0,
+      "Survived": -0.005,
+      "Pclass": -0.0384,
+      "Age": 0.0288,
+      "SibSp": -0.0552,
+      "Parch": 0.0089,
+      "Fare": 0.0314,
+      "WikiId": -0.0438,
+      "Age_wiki": 0.024,
+      "Class": -0.0399
+    },
+    "Survived": {
+      "PassengerId": -0.005,
+      "Survived": 1.0,
+      "Pclass": -0.3385,
+      "Age": -0.0772,
+      "SibSp": -0.0353,
+      "Parch": 0.0816,
+      "Fare": 0.2573,
+      "WikiId": -0.3305,
+      "Age_wiki": -0.0498,
+      "Class": -0.3418
+    },
+    "Pclass": {
+      "PassengerId": -0.0384,
+      "Survived": -0.3385,
+      "Pclass": 1.0,
+      "Age": -0.4081,
+      "SibSp": 0.0608,
+      "Parch": 0.0183,
+      "Fare": -0.5586,
+      "WikiId": 0.8965,
+      "Age_wiki": -0.4211,
+      "Class": 0.9973
+    },
+    "Age": {
+      "PassengerId": 0.0288,
+      "Survived": -0.0772,
+      "Pclass": -0.4081,
+      "Age": 1.0,
+      "SibSp": -0.2437,
+      "Parch": -0.1509,
+      "Fare": 0.1787,
+      "WikiId": -0.3437,
+      "Age_wiki": 0.9762,
+      "Class": -0.4061
+    },
+    "SibSp": {
+      "PassengerId": -0.0552,
+      "Survived": -0.0353,
+      "Pclass": 0.0608,
+      "Age": -0.2437,
+      "SibSp": 1.0,
+      "Parch": 0.3736,
+      "Fare": 0.1602,
+      "WikiId": 0.0641,
+      "Age_wiki": -0.2487,
+      "Class": 0.0621
+    },
+    "Parch": {
+      "PassengerId": 0.0089,
+      "Survived": 0.0816,
+      "Pclass": 0.0183,
+      "Age": -0.1509,
+      "SibSp": 0.3736,
+      "Parch": 1.0,
+      "Fare": 0.2215,
+      "WikiId": 0.0007,
+      "Age_wiki": -0.123,
+      "Class": 0.02
+    },
+    "Fare": {
+      "PassengerId": 0.0314,
+      "Survived": 0.2573,
+      "Pclass": -0.5586,
+      "Age": 0.1787,
+      "SibSp": 0.1602,
+      "Parch": 0.2215,
+      "Fare": 1.0,
+      "WikiId": -0.4768,
+      "Age_wiki": 0.1877,
+      "Class": -0.5529
+    },
+    "WikiId": {
+      "PassengerId": -0.0438,
+      "Survived": -0.3305,
+      "Pclass": 0.8965,
+      "Age": -0.3437,
+      "SibSp": 0.0641,
+      "Parch": 0.0007,
+      "Fare": -0.4768,
+      "WikiId": 1.0,
+      "Age_wiki": -0.3488,
+      "Class": 0.8995
+    },
+    "Age_wiki": {
+      "PassengerId": 0.024,
+      "Survived": -0.0498,
+      "Pclass": -0.4211,
+      "Age": 0.9762,
+      "SibSp": -0.2487,
+      "Parch": -0.123,
+      "Fare": 0.1877,
+      "WikiId": -0.3488,
+      "Age_wiki": 1.0,
+      "Class": -0.4179
+    },
+    "Class": {
+      "PassengerId": -0.0399,
+      "Survived": -0.3418,
+      "Pclass": 0.9973,
+      "Age": -0.4061,
+      "SibSp": 0.0621,
+      "Parch": 0.02,
+      "Fare": -0.5529,
+      "WikiId": 0.8995,
+      "Age_wiki": -0.4179,
+      "Class": 1.0
+    }
+  },
+  "dtype_summary": {
+    "int64": 4,
+    "float64": 6,
+    "str": 11
+  }
+}
