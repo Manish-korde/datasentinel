@@ -5,7 +5,7 @@
     "file_size_kb": 227.7,
     "num_rows": 1309,
     "num_columns": 21,
-    "memory_usage_kb": 999.98
+    "memory_usage_kb": 375.28
   },
   "column_info": [
     {
@@ -710,5 +710,411 @@
     "int64": 4,
     "float64": 6,
     "str": 11
-  }
+  },
+  "task_detection": {
+    "mode": "supervised",
+    "task_type": "classification",
+    "target": "Survived",
+    "confidence": 1.0,
+    "reason": "Binary column with values 0 and 1"
+  },
+  "exploratory": {
+    "outliers": [
+      {
+        "column": "Fare",
+        "outlier_count": 171,
+        "outlier_pct": 13.07,
+        "lower_bound": -27.173,
+        "upper_bound": 66.3438
+      },
+      {
+        "column": "SibSp",
+        "outlier_count": 57,
+        "outlier_pct": 4.35,
+        "lower_bound": -1.5,
+        "upper_bound": 2.5
+      },
+      {
+        "column": "Age_wiki",
+        "outlier_count": 22,
+        "outlier_pct": 1.69,
+        "lower_bound": -4.125,
+        "upper_bound": 62.875
+      },
+      {
+        "column": "Age",
+        "outlier_count": 9,
+        "outlier_pct": 0.86,
+        "lower_bound": -6.0,
+        "upper_bound": 66.0
+      }
+    ],
+    "skewness": [
+      {
+        "column": "Fare",
+        "skew": 4.3677,
+        "direction": "right",
+        "severity": "high"
+      },
+      {
+        "column": "SibSp",
+        "skew": 3.8442,
+        "direction": "right",
+        "severity": "high"
+      },
+      {
+        "column": "Parch",
+        "skew": 3.6691,
+        "direction": "right",
+        "severity": "high"
+      },
+      {
+        "column": "Pclass",
+        "skew": -0.5986,
+        "direction": "left",
+        "severity": "moderate"
+      },
+      {
+        "column": "Class",
+        "skew": -0.5917,
+        "direction": "left",
+        "severity": "moderate"
+      }
+    ],
+    "near_zero_variance": [],
+    "high_cardinality": [
+      {
+        "column": "Name",
+        "unique_count": 1307,
+        "unique_ratio": 0.9985
+      },
+      {
+        "column": "Name_wiki",
+        "unique_count": 1303,
+        "unique_ratio": 0.9954
+      },
+      {
+        "column": "Ticket",
+        "unique_count": 929,
+        "unique_ratio": 0.7097
+      }
+    ],
+    "multicollinearity": [
+      {
+        "column_a": "Pclass",
+        "column_b": "Class",
+        "correlation": 0.9973
+      },
+      {
+        "column_a": "Age",
+        "column_b": "Age_wiki",
+        "correlation": 0.9762
+      },
+      {
+        "column_a": "WikiId",
+        "column_b": "Class",
+        "correlation": 0.8995
+      },
+      {
+        "column_a": "Pclass",
+        "column_b": "WikiId",
+        "correlation": 0.8965
+      }
+    ]
+  },
+  "supervised": {
+    "class_imbalance": {
+      "target": "Survived",
+      "class_counts": {
+        "0.0": 549,
+        "1.0": 342
+      },
+      "class_percentages": {
+        "0.0": 61.62,
+        "1.0": 38.38
+      },
+      "majority_pct": 61.62,
+      "severity": "none"
+    },
+    "leakage": [],
+    "feature_importance": [
+      {
+        "column": "Lifeboat",
+        "mi_score": 0.5139,
+        "low_importance": false
+      },
+      {
+        "column": "Sex",
+        "mi_score": 0.1619,
+        "low_importance": false
+      },
+      {
+        "column": "Fare",
+        "mi_score": 0.1264,
+        "low_importance": false
+      },
+      {
+        "column": "Ticket",
+        "mi_score": 0.1141,
+        "low_importance": false
+      },
+      {
+        "column": "Hometown",
+        "mi_score": 0.0807,
+        "low_importance": false
+      },
+      {
+        "column": "WikiId",
+        "mi_score": 0.0806,
+        "low_importance": false
+      },
+      {
+        "column": "Destination",
+        "mi_score": 0.0594,
+        "low_importance": false
+      },
+      {
+        "column": "Class",
+        "mi_score": 0.0563,
+        "low_importance": false
+      },
+      {
+        "column": "SibSp",
+        "mi_score": 0.0509,
+        "low_importance": false
+      },
+      {
+        "column": "Pclass",
+        "mi_score": 0.0475,
+        "low_importance": true
+      },
+      {
+        "column": "Cabin",
+        "mi_score": 0.041,
+        "low_importance": true
+      },
+      {
+        "column": "Body",
+        "mi_score": 0.0372,
+        "low_importance": true
+      },
+      {
+        "column": "Age",
+        "mi_score": 0.024,
+        "low_importance": true
+      },
+      {
+        "column": "Name_wiki",
+        "mi_score": 0.021,
+        "low_importance": true
+      },
+      {
+        "column": "PassengerId",
+        "mi_score": 0.0147,
+        "low_importance": true
+      },
+      {
+        "column": "Parch",
+        "mi_score": 0.0068,
+        "low_importance": true
+      },
+      {
+        "column": "Boarded",
+        "mi_score": 0.0059,
+        "low_importance": true
+      },
+      {
+        "column": "Age_wiki",
+        "mi_score": 0.0057,
+        "low_importance": true
+      },
+      {
+        "column": "Name",
+        "mi_score": 0.0,
+        "low_importance": true
+      },
+      {
+        "column": "Embarked",
+        "mi_score": 0.0,
+        "low_importance": true
+      }
+    ]
+  },
+  "recommendations": [
+    {
+      "column": "Body",
+      "issue": "90.07% missing values",
+      "action": "Consider dropping this column",
+      "priority": "HIGH",
+      "reason": "More than 60% of values are missing. Imputation is unlikely to be reliable."
+    },
+    {
+      "column": "Cabin",
+      "issue": "77.46% missing values",
+      "action": "Consider dropping this column",
+      "priority": "HIGH",
+      "reason": "More than 60% of values are missing. Imputation is unlikely to be reliable."
+    },
+    {
+      "column": "Lifeboat",
+      "issue": "61.65% missing values",
+      "action": "Consider dropping this column",
+      "priority": "HIGH",
+      "reason": "More than 60% of values are missing. Imputation is unlikely to be reliable."
+    },
+    {
+      "column": "Name",
+      "issue": "High cardinality (1307 unique values)",
+      "action": "Use target encoding or embedding instead of one-hot encoding",
+      "priority": "MEDIUM",
+      "reason": "1307 unique values (99.9% of rows). One-hot encoding would create too many features."
+    },
+    {
+      "column": "Name_wiki",
+      "issue": "High cardinality (1303 unique values)",
+      "action": "Use target encoding or embedding instead of one-hot encoding",
+      "priority": "MEDIUM",
+      "reason": "1303 unique values (99.5% of rows). One-hot encoding would create too many features."
+    },
+    {
+      "column": "Ticket",
+      "issue": "High cardinality (929 unique values)",
+      "action": "Use target encoding or embedding instead of one-hot encoding",
+      "priority": "MEDIUM",
+      "reason": "929 unique values (71.0% of rows). One-hot encoding would create too many features."
+    },
+    {
+      "column": "Pclass / Class",
+      "issue": "High correlation (0.9973)",
+      "action": "Consider dropping one of 'Pclass' or 'Class'",
+      "priority": "MEDIUM",
+      "reason": "Pearson correlation = 0.9973. Keeping both may cause multicollinearity issues in linear models."
+    },
+    {
+      "column": "Age / Age_wiki",
+      "issue": "High correlation (0.9762)",
+      "action": "Consider dropping one of 'Age' or 'Age_wiki'",
+      "priority": "MEDIUM",
+      "reason": "Pearson correlation = 0.9762. Keeping both may cause multicollinearity issues in linear models."
+    },
+    {
+      "column": "WikiId / Class",
+      "issue": "High correlation (0.8995)",
+      "action": "Consider dropping one of 'WikiId' or 'Class'",
+      "priority": "MEDIUM",
+      "reason": "Pearson correlation = 0.8995. Keeping both may cause multicollinearity issues in linear models."
+    },
+    {
+      "column": "Pclass / WikiId",
+      "issue": "High correlation (0.8965)",
+      "action": "Consider dropping one of 'Pclass' or 'WikiId'",
+      "priority": "MEDIUM",
+      "reason": "Pearson correlation = 0.8965. Keeping both may cause multicollinearity issues in linear models."
+    },
+    {
+      "column": "Fare",
+      "issue": "13.07% outliers detected",
+      "action": "Investigate and consider capping or removing outliers",
+      "priority": "MEDIUM",
+      "reason": "171 values fall outside IQR bounds [-27.173, 66.3438]."
+    },
+    {
+      "column": "Fare",
+      "issue": "High right-skew (skew=4.3677)",
+      "action": "Consider log or Box-Cox transform",
+      "priority": "LOW",
+      "reason": "Skewness of 4.3677 may hurt distance-based and linear models."
+    },
+    {
+      "column": "SibSp",
+      "issue": "High right-skew (skew=3.8442)",
+      "action": "Consider log or Box-Cox transform",
+      "priority": "LOW",
+      "reason": "Skewness of 3.8442 may hurt distance-based and linear models."
+    },
+    {
+      "column": "Parch",
+      "issue": "High right-skew (skew=3.6691)",
+      "action": "Consider log or Box-Cox transform",
+      "priority": "LOW",
+      "reason": "Skewness of 3.6691 may hurt distance-based and linear models."
+    },
+    {
+      "column": "Pclass",
+      "issue": "Low feature importance (MI score=0.0475)",
+      "action": "Consider dropping this feature",
+      "priority": "LOW",
+      "reason": "Very low mutual information with target. May add noise without predictive value."
+    },
+    {
+      "column": "Cabin",
+      "issue": "Low feature importance (MI score=0.041)",
+      "action": "Consider dropping this feature",
+      "priority": "LOW",
+      "reason": "Very low mutual information with target. May add noise without predictive value."
+    },
+    {
+      "column": "Body",
+      "issue": "Low feature importance (MI score=0.0372)",
+      "action": "Consider dropping this feature",
+      "priority": "LOW",
+      "reason": "Very low mutual information with target. May add noise without predictive value."
+    },
+    {
+      "column": "Age",
+      "issue": "Low feature importance (MI score=0.024)",
+      "action": "Consider dropping this feature",
+      "priority": "LOW",
+      "reason": "Very low mutual information with target. May add noise without predictive value."
+    },
+    {
+      "column": "Name_wiki",
+      "issue": "Low feature importance (MI score=0.021)",
+      "action": "Consider dropping this feature",
+      "priority": "LOW",
+      "reason": "Very low mutual information with target. May add noise without predictive value."
+    },
+    {
+      "column": "PassengerId",
+      "issue": "Low feature importance (MI score=0.0147)",
+      "action": "Consider dropping this feature",
+      "priority": "LOW",
+      "reason": "Very low mutual information with target. May add noise without predictive value."
+    },
+    {
+      "column": "Parch",
+      "issue": "Low feature importance (MI score=0.0068)",
+      "action": "Consider dropping this feature",
+      "priority": "LOW",
+      "reason": "Very low mutual information with target. May add noise without predictive value."
+    },
+    {
+      "column": "Boarded",
+      "issue": "Low feature importance (MI score=0.0059)",
+      "action": "Consider dropping this feature",
+      "priority": "LOW",
+      "reason": "Very low mutual information with target. May add noise without predictive value."
+    },
+    {
+      "column": "Age_wiki",
+      "issue": "Low feature importance (MI score=0.0057)",
+      "action": "Consider dropping this feature",
+      "priority": "LOW",
+      "reason": "Very low mutual information with target. May add noise without predictive value."
+    },
+    {
+      "column": "Name",
+      "issue": "Low feature importance (MI score=0.0)",
+      "action": "Consider dropping this feature",
+      "priority": "LOW",
+      "reason": "Very low mutual information with target. May add noise without predictive value."
+    },
+    {
+      "column": "Embarked",
+      "issue": "Low feature importance (MI score=0.0)",
+      "action": "Consider dropping this feature",
+      "priority": "LOW",
+      "reason": "Very low mutual information with target. May add noise without predictive value."
+    }
+  ]
 }

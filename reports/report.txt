@@ -9,7 +9,7 @@
   File Size     : 227.7 KB
   Rows          : 1309
   Columns       : 21
-  Memory Usage  : 999.98 KB
+  Memory Usage  : 375.28 KB
 
 ── Data Types ────────────────────────────────────────────
   int64           : 4 column(s)
@@ -238,3 +238,131 @@
   WikiId                 -0.0438   -0.3305    0.8965   -0.3437    0.0641    0.0007   -0.4768       1.0   -0.3488    0.8995
   Age_wiki                 0.024   -0.0498   -0.4211    0.9762   -0.2487    -0.123    0.1877   -0.3488       1.0   -0.4179
   Class                  -0.0399   -0.3418    0.9973   -0.4061    0.0621      0.02   -0.5529    0.8995   -0.4179       1.0
+
+============================================================
+  V2 ANALYSIS
+============================================================
+
+── Task Detection ────────────────────────────────────────
+  Mode        : SUPERVISED
+  Task        : CLASSIFICATION
+  Target      : Survived
+  Confidence  : 1.0
+  Reason      : Binary column with values 0 and 1
+
+── Exploratory Analysis ──────────────────────────────────
+
+  Outliers (4 column(s) affected)
+    Fare                      171 outliers (13.07%)  bounds [-27.173, 66.3438]
+    SibSp                     57 outliers (4.35%)  bounds [-1.5, 2.5]
+    Age_wiki                  22 outliers (1.69%)  bounds [-4.125, 62.875]
+    Age                       9 outliers (0.86%)  bounds [-6.0, 66.0]
+
+  Skewness (5 column(s) flagged)
+    Fare                      skew=4.3677  right-skewed  severity=high
+    SibSp                     skew=3.8442  right-skewed  severity=high
+    Parch                     skew=3.6691  right-skewed  severity=high
+    Pclass                    skew=-0.5986  left-skewed  severity=moderate
+    Class                     skew=-0.5917  left-skewed  severity=moderate
+
+  Near-Zero Variance (0 column(s) flagged)
+
+  High Cardinality (3 column(s) flagged)
+    Name                      1307 unique values (99.9%)
+    Name_wiki                 1303 unique values (99.5%)
+    Ticket                    929 unique values (71.0%)
+
+  Multicollinearity (4 pair(s) found)
+    Pclass <-> Class  corr=0.9973
+    Age <-> Age_wiki  corr=0.9762
+    WikiId <-> Class  corr=0.8995
+    Pclass <-> WikiId  corr=0.8965
+
+── Supervised Analysis ───────────────────────────────────
+
+  Class Imbalance
+    Target    : Survived
+    Severity  : NONE
+    Majority  : 61.62%
+    Class 0.0       : 61.62%
+    Class 1.0       : 38.38%
+
+  Leakage Indicators (0 suspect(s))
+
+  Feature Importance (MI scores)
+    Feature                     MI Score  Flag
+    ------------------------- ----------  ---------------
+    Lifeboat                      0.5139  
+    Sex                           0.1619  
+    Fare                          0.1264  
+    Ticket                        0.1141  
+    Hometown                      0.0807  
+    WikiId                        0.0806  
+    Destination                   0.0594  
+    Class                         0.0563  
+    SibSp                         0.0509  
+    Pclass                        0.0475  LOW IMPORTANCE
+    Cabin                          0.041  LOW IMPORTANCE
+    Body                          0.0372  LOW IMPORTANCE
+    Age                            0.024  LOW IMPORTANCE
+    Name_wiki                      0.021  LOW IMPORTANCE
+    PassengerId                   0.0147  LOW IMPORTANCE
+    Parch                         0.0068  LOW IMPORTANCE
+    Boarded                       0.0059  LOW IMPORTANCE
+    Age_wiki                      0.0057  LOW IMPORTANCE
+    Name                             0.0  LOW IMPORTANCE
+    Embarked                         0.0  LOW IMPORTANCE
+
+── Recommendations ───────────────────────────────────────
+  Priority   Column                         Action
+  ---------- ------------------------------ -----------------------------------
+  [HIGH  ]  Body                           Consider dropping this column
+             Reason: More than 60% of values are missing. Imputation is unlikely to be reliable.
+  [HIGH  ]  Cabin                          Consider dropping this column
+             Reason: More than 60% of values are missing. Imputation is unlikely to be reliable.
+  [HIGH  ]  Lifeboat                       Consider dropping this column
+             Reason: More than 60% of values are missing. Imputation is unlikely to be reliable.
+  [MEDIUM]  Name                           Use target encoding or embedding instead of one-hot encoding
+             Reason: 1307 unique values (99.9% of rows). One-hot encoding would create too many features.
+  [MEDIUM]  Name_wiki                      Use target encoding or embedding instead of one-hot encoding
+             Reason: 1303 unique values (99.5% of rows). One-hot encoding would create too many features.
+  [MEDIUM]  Ticket                         Use target encoding or embedding instead of one-hot encoding
+             Reason: 929 unique values (71.0% of rows). One-hot encoding would create too many features.
+  [MEDIUM]  Pclass / Class                 Consider dropping one of 'Pclass' or 'Class'
+             Reason: Pearson correlation = 0.9973. Keeping both may cause multicollinearity issues in linear models.
+  [MEDIUM]  Age / Age_wiki                 Consider dropping one of 'Age' or 'Age_wiki'
+             Reason: Pearson correlation = 0.9762. Keeping both may cause multicollinearity issues in linear models.
+  [MEDIUM]  WikiId / Class                 Consider dropping one of 'WikiId' or 'Class'
+             Reason: Pearson correlation = 0.8995. Keeping both may cause multicollinearity issues in linear models.
+  [MEDIUM]  Pclass / WikiId                Consider dropping one of 'Pclass' or 'WikiId'
+             Reason: Pearson correlation = 0.8965. Keeping both may cause multicollinearity issues in linear models.
+  [MEDIUM]  Fare                           Investigate and consider capping or removing outliers
+             Reason: 171 values fall outside IQR bounds [-27.173, 66.3438].
+  [LOW   ]  Fare                           Consider log or Box-Cox transform
+             Reason: Skewness of 4.3677 may hurt distance-based and linear models.
+  [LOW   ]  SibSp                          Consider log or Box-Cox transform
+             Reason: Skewness of 3.8442 may hurt distance-based and linear models.
+  [LOW   ]  Parch                          Consider log or Box-Cox transform
+             Reason: Skewness of 3.6691 may hurt distance-based and linear models.
+  [LOW   ]  Pclass                         Consider dropping this feature
+             Reason: Very low mutual information with target. May add noise without predictive value.
+  [LOW   ]  Cabin                          Consider dropping this feature
+             Reason: Very low mutual information with target. May add noise without predictive value.
+  [LOW   ]  Body                           Consider dropping this feature
+             Reason: Very low mutual information with target. May add noise without predictive value.
+  [LOW   ]  Age                            Consider dropping this feature
+             Reason: Very low mutual information with target. May add noise without predictive value.
+  [LOW   ]  Name_wiki                      Consider dropping this feature
+             Reason: Very low mutual information with target. May add noise without predictive value.
+  [LOW   ]  PassengerId                    Consider dropping this feature
+             Reason: Very low mutual information with target. May add noise without predictive value.
+  [LOW   ]  Parch                          Consider dropping this feature
+             Reason: Very low mutual information with target. May add noise without predictive value.
+  [LOW   ]  Boarded                        Consider dropping this feature
+             Reason: Very low mutual information with target. May add noise without predictive value.
+  [LOW   ]  Age_wiki                       Consider dropping this feature
+             Reason: Very low mutual information with target. May add noise without predictive value.
+  [LOW   ]  Name                           Consider dropping this feature
+             Reason: Very low mutual information with target. May add noise without predictive value.
+  [LOW   ]  Embarked                       Consider dropping this feature
+             Reason: Very low mutual information with target. May add noise without predictive value.

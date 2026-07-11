@@ -14,33 +14,36 @@ def save_json(profile: dict, output_dir: str) -> str:
     return path
 
 
-def save_txt(profile: dict, output_dir: str) -> str:
+def save_txt(profile: dict, output_dir: str, analysis: dict | None = None) -> str:
     """
     Formats the profile dict into a human-readable text report.
+    Optionally includes V2 analysis sections if analysis dict is provided.
     Returns the path of the saved file.
     """
     os.makedirs(output_dir, exist_ok=True)
     path = os.path.join(output_dir, "report.txt")
-    lines = _build_txt(profile)
+    lines = _build_txt(profile, analysis)
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
     return path
 
 
-def generate_report(profile: dict, output_dir: str = "reports") -> dict:
+def generate_report(profile: dict, output_dir: str = "reports", analysis: dict | None = None) -> dict:
     """
     Master function. Saves both JSON and TXT reports.
+    Merges analysis output into the saved data when provided.
     Returns a dict with the paths of both saved files.
     """
+    combined = {**profile, **(analysis or {})}
     return {
-        "json": save_json(profile, output_dir),
-        "txt": save_txt(profile, output_dir),
+        "json": save_json(combined, output_dir),
+        "txt": save_txt(profile, output_dir, analysis),
     }
 
 
 # ── Internal formatting helpers ────────────────────────────────────────────────
 
-def _build_txt(profile: dict) -> list[str]:
+def _build_txt(profile: dict, analysis: dict | None = None) -> list[str]:
     lines = []
     _section(lines, "DATASET QUALITY REPORT")
     _basic_info(lines, profile.get("basic_info", {}))
@@ -52,6 +55,12 @@ def _build_txt(profile: dict) -> list[str]:
     _numeric_stats(lines, profile.get("numeric_stats", {}))
     _categorical_stats(lines, profile.get("categorical_stats", {}))
     _correlation(lines, profile.get("correlation", {}))
+    if analysis:
+        _section(lines, "V2 ANALYSIS")
+        _task_detection(lines, analysis.get("task_detection", {}))
+        _exploratory(lines, analysis.get("exploratory", {}))
+        _supervised(lines, analysis.get("supervised"))
+        _recommendations(lines, analysis.get("recommendations", []))
     return lines
 
 
@@ -162,3 +171,89 @@ def _correlation(lines: list, corr: dict):
             f"{corr[col].get(c, ''):>10}" for c in cols
         )
         lines.append(row)
+
+
+# ── V2 formatting helpers ──────────────────────────────────────────────────────
+
+def _task_detection(lines: list, task: dict):
+    _subsection(lines, "Task Detection")
+    mode = task.get("mode", "unknown")
+    lines.append(f"  Mode        : {mode.upper()}")
+    if mode == "supervised":
+        lines.append(f"  Task        : {task.get('task_type', '').upper()}")
+        lines.append(f"  Target      : {task.get('target')}")
+        lines.append(f"  Confidence  : {task.get('confidence')}")
+        lines.append(f"  Reason      : {task.get('reason')}")
+    else:
+        lines.append(f"  Reason      : {task.get('reason')}")
+
+
+def _exploratory(lines: list, exp: dict):
+    _subsection(lines, "Exploratory Analysis")
+
+    outliers = exp.get("outliers", [])
+    lines.append(f"\n  Outliers ({len(outliers)} column(s) affected)")
+    for row in outliers:
+        lines.append(f"    {row['column']:<25} {row['outlier_count']} outliers ({row['outlier_pct']}%)  bounds [{row['lower_bound']}, {row['upper_bound']}]")
+
+    skewness = exp.get("skewness", [])
+    lines.append(f"\n  Skewness ({len(skewness)} column(s) flagged)")
+    for row in skewness:
+        lines.append(f"    {row['column']:<25} skew={row['skew']}  {row['direction']}-skewed  severity={row['severity']}")
+
+    nzv = exp.get("near_zero_variance", [])
+    lines.append(f"\n  Near-Zero Variance ({len(nzv)} column(s) flagged)")
+    for row in nzv:
+        lines.append(f"    {row['column']:<25} dominant='{row['dominant_value']}' ({row['dominant_pct']}%)")
+
+    hc = exp.get("high_cardinality", [])
+    lines.append(f"\n  High Cardinality ({len(hc)} column(s) flagged)")
+    for row in hc:
+        lines.append(f"    {row['column']:<25} {row['unique_count']} unique values ({round(row['unique_ratio']*100, 1)}%)")
+
+    mc = exp.get("multicollinearity", [])
+    lines.append(f"\n  Multicollinearity ({len(mc)} pair(s) found)")
+    for row in mc:
+        lines.append(f"    {row['column_a']} <-> {row['column_b']}  corr={row['correlation']}")
+
+
+def _supervised(lines: list, sup: dict | None):
+    if not sup:
+        return
+    _subsection(lines, "Supervised Analysis")
+
+    imbalance = sup.get("class_imbalance", {})
+    if imbalance:
+        lines.append(f"\n  Class Imbalance")
+        lines.append(f"    Target    : {imbalance.get('target')}")
+        lines.append(f"    Severity  : {imbalance.get('severity', 'none').upper()}")
+        lines.append(f"    Majority  : {imbalance.get('majority_pct')}%")
+        for cls, pct in imbalance.get("class_percentages", {}).items():
+            lines.append(f"    Class {str(cls):<10}: {pct}%")
+
+    leakage = sup.get("leakage", [])
+    lines.append(f"\n  Leakage Indicators ({len(leakage)} suspect(s))")
+    for row in leakage:
+        lines.append(f"    {row['column']:<25} confidence={row['confidence']}")
+        for reason in row["reasons"]:
+            lines.append(f"      - {reason}")
+
+    importance = sup.get("feature_importance", [])
+    lines.append(f"\n  Feature Importance (MI scores)")
+    lines.append(f"    {'Feature':<25} {'MI Score':>10}  Flag")
+    lines.append(f"    {'-'*25} {'-'*10}  {'-'*15}")
+    for row in importance:
+        flag = "LOW IMPORTANCE" if row["low_importance"] else ""
+        lines.append(f"    {row['column']:<25} {row['mi_score']:>10}  {flag}")
+
+
+def _recommendations(lines: list, recs: list):
+    _subsection(lines, "Recommendations")
+    if not recs:
+        lines.append("  No recommendations generated.")
+        return
+    lines.append(f"  {'Priority':<10} {'Column':<30} {'Action'}")
+    lines.append(f"  {'-'*10} {'-'*30} {'-'*35}")
+    for rec in recs:
+        lines.append(f"  [{rec['priority']:<6}]  {rec['column']:<30} {rec['action']}")
+        lines.append(f"             Reason: {rec['reason']}")
