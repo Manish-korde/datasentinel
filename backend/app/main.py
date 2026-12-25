@@ -28,3 +28,19 @@ app.include_router(health.router)
 app.include_router(datasets.router)
 app.include_router(pipelines.router)
 app.include_router(executions.router)
+
+
+@app.get("/", tags=["root"])
+def root() -> dict[str, object]:
+    return {
+        "service": settings.app_name,
+        "version": settings.app_version,
+        "status": "ok",
+        "docs": "/docs",
+        "health": "/health",
+        "endpoints": {
+            "datasets": "/api/datasets",
+            "pipelines": "/api/pipelines",
+            "executions": "/api/executions",
+        },
+    }

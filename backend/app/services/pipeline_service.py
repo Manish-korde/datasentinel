@@ -17,11 +17,12 @@ from backend.app.schemas.api import BaselineCreateRequest, PipelineCreateRequest
 
 def create_pipeline(db: Session, payload: PipelineCreateRequest) -> Pipeline:
     """Validate configs and persist a new pipeline definition."""
-    # Validate config dicts early using the core engine dataclasses.
-    if payload.validation_config:
-        ValidationConfig(**payload.validation_config)
-    if payload.drift_config:
-        DriftConfig(**payload.drift_config)
+    val_cfg = payload.validation_config.model_dump()
+    drift_cfg = payload.drift_config.model_dump()
+
+    # Cross-field validation using the core engine dataclasses.
+    ValidationConfig(**val_cfg)
+    DriftConfig(**drift_cfg)
 
     if payload.reference_dataset_id is not None:
         ref = db.query(Dataset).filter(Dataset.id == payload.reference_dataset_id).first()
@@ -31,8 +32,8 @@ def create_pipeline(db: Session, payload: PipelineCreateRequest) -> Pipeline:
     pipeline = Pipeline(
         name=payload.name,
         description=payload.description,
-        validation_config=payload.validation_config,
-        drift_config=payload.drift_config,
+        validation_config=val_cfg,
+        drift_config=drift_cfg,
         reference_dataset_id=payload.reference_dataset_id,
     )
     db.add(pipeline)

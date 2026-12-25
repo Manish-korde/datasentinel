@@ -20,11 +20,41 @@ class DatasetResponse(BaseModel):
     created_at: datetime
 
 
+class ValidationConfigSchema(BaseModel):
+    """Typed schema matching core ValidationConfig so Swagger documents exact fields."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    max_missing_ratio: float = Field(default=0.05, ge=0.0, le=1.0)
+    warn_missing_ratio: float = Field(default=0.01, ge=0.0, le=1.0)
+    max_duplicate_ratio: float = Field(default=0.02, ge=0.0, le=1.0)
+    warn_duplicate_ratio: float = Field(default=0.0, ge=0.0, le=1.0)
+    min_row_count: int = Field(default=1, ge=0)
+    max_row_count: int | None = Field(default=None, ge=0)
+
+
+class DriftConfigSchema(BaseModel):
+    """Typed schema matching core DriftConfig so Swagger documents exact fields."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    ks_alpha: float = Field(default=0.05, gt=0.0, lt=1.0)
+    ks_warn_stat: float = Field(default=0.1, ge=0.0, le=1.0)
+    ks_fail_stat: float = Field(default=0.25, ge=0.0, le=1.0)
+    psi_warn_threshold: float = Field(default=0.1, ge=0.0)
+    psi_fail_threshold: float = Field(default=0.25, ge=0.0)
+    zscore_warn_threshold: float = Field(default=2.0, ge=0.0)
+    zscore_fail_threshold: float = Field(default=3.0, ge=0.0)
+    min_sample_size: int = Field(default=20, ge=2)
+    psi_bins: int = Field(default=10, ge=2)
+    include_categorical: bool = Field(default=True)
+
+
 class PipelineCreateRequest(BaseModel):
     name: str = Field(..., min_length=1, max_length=255)
     description: str | None = None
-    validation_config: dict[str, Any] = Field(default_factory=dict)
-    drift_config: dict[str, Any] = Field(default_factory=dict)
+    validation_config: ValidationConfigSchema = Field(default_factory=ValidationConfigSchema)
+    drift_config: DriftConfigSchema = Field(default_factory=DriftConfigSchema)
     reference_dataset_id: str | None = None
 
 
