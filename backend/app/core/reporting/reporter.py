@@ -8,6 +8,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
+from backend.app.core.drift.detector import DriftConfig, detect_drift
 from backend.app.core.ingestion.csv_loader import IngestionError, load_csv
 from backend.app.core.models import (
     CheckResult,
@@ -47,6 +48,8 @@ def run_quality_pipeline(
     dataset_name: str | None = None,
     config: ValidationConfig | None = None,
     baseline: SchemaBaseline | None = None,
+    reference_path: str | Path | None = None,
+    drift_config: DriftConfig | None = None,
     delimiter: str = ",",
     encoding: str | None = None,
 ) -> ExecutionReport:
@@ -70,6 +73,9 @@ def run_quality_pipeline(
         df = load_csv(path, encoding=encoding, delimiter=delimiter)
         profile = profile_dataset(df)
         checks = run_quality_checks(profile, effective_config, baseline=baseline)
+        if reference_path is not None:
+            reference_df = load_csv(reference_path, encoding=encoding, delimiter=delimiter)
+            checks.extend(detect_drift(reference_df, df, config=drift_config))
     except IngestionError as exc:
         errors.append(str(exc))
 
