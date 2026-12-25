@@ -66,6 +66,11 @@ class BaselineCreateRequest(BaseModel):
     set_as_reference: bool = True
 
 
+class ScheduleUpdateRequest(BaseModel):
+    schedule_enabled: bool
+    schedule_interval_minutes: int | None = Field(default=60, ge=1, le=10080)
+
+
 class PipelineResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -76,6 +81,9 @@ class PipelineResponse(BaseModel):
     drift_config: dict[str, Any]
     baseline_schema: dict[str, Any] | None = None
     reference_dataset_id: str | None = None
+    schedule_enabled: bool = False
+    schedule_interval_minutes: int | None = None
+    last_scheduled_at: datetime | None = None
     created_at: datetime
     updated_at: datetime
 
@@ -91,7 +99,11 @@ class ExecutionResponse(BaseModel):
     pipeline_id: str
     dataset_id: str
     status: str
+    celery_task_id: str | None = None
     duration_ms: float
     summary: dict[str, Any]
     report: dict[str, Any]
+    error_message: str | None = None
+    started_at: datetime | None = None
+    completed_at: datetime | None = None
     created_at: datetime

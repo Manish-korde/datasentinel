@@ -132,4 +132,90 @@ Pure Python core engine (`dataclasses`, `enum`, `json`, `pandas`, `numpy`) with 
 
 ---
 
-*Next update: Phase 4.*
+---
+
+## Phase 4: FastAPI REST Layer & SQLAlchemy Persistence
+
+Exposes the core engine over HTTP with FastAPI, Pydantic schemas, SQLAlchemy ORM (SQLite default, PostgreSQL via `DATABASE_URL`), and local CSV upload storage.
+
+### App Bootstrap & Config (`backend/app/` & root)
+
+| File | Path | Purpose |
+| :--- | :--- | :--- |
+| [config.py](backend/app/config.py) | `backend/app/config.py` | `Settings` (via `pydantic_settings`) loading `database_url`, `upload_dir`, app name, and version from `.env` or defaults. |
+| [main.py](backend/app/main.py) | `backend/app/main.py` | FastAPI entrypoint; runs `init_db()` on lifespan startup, registers all routers, and exposes `GET /`. |
+| [run_api.bat](run_api.bat) | `run_api.bat` | Windows launcher script starting Uvicorn with `--reload` at `http://127.0.0.1:8000` (Swagger at `/docs`). |
+
+### Database & ORM (`backend/app/db/`, `backend/app/models/`)
+
+| File | Path | Purpose |
+| :--- | :--- | :--- |
+| [session.py](backend/app/db/session.py) | `backend/app/db/session.py` | Builds SQLAlchemy engine (auto-creating SQLite folder if needed), `SessionLocal`, `Base`, `init_db()`, and `get_db()` dependency generator. |
+| [entities.py](backend/app/models/entities.py) | `backend/app/models/entities.py` | ORM tables: `Dataset` (file metadata & counts), `Pipeline` (JSON configs, optional baseline schema, reference dataset FK), and `Execution` (status, duration, summary, full JSON report). |
+
+### Request / Response Schemas (`backend/app/schemas/`)
+
+| File | Path | Purpose |
+| :--- | :--- | :--- |
+| [api.py](backend/app/schemas/api.py) | `backend/app/schemas/api.py` | Pydantic models for datasets, pipelines, baselines, executions, and typed Swagger schemas (`ValidationConfigSchema`, `DriftConfigSchema`). |
+
+### Services (`backend/app/services/`)
+
+| File | Path | Purpose |
+| :--- | :--- | :--- |
+| [dataset_service.py](backend/app/services/dataset_service.py) | `backend/app/services/dataset_service.py` | `save_uploaded_dataset()` validates `.csv`, saves to disk, best-effort counts rows/cols via `load_csv`, and stores `Dataset`; plus `list_datasets()` and `get_dataset()`. |
+| [pipeline_service.py](backend/app/services/pipeline_service.py) | `backend/app/services/pipeline_service.py` | `create_pipeline()` (validates core configs & reference dataset), `list_pipelines()`, `get_pipeline()`, `delete_pipeline()`, `set_pipeline_baseline()`, `execute_pipeline()` (runs core engine & persists `Execution`), `list_executions()`, and `get_execution()`. |
+
+### API Routes (`backend/app/api/`)
+
+| File | Path | Purpose |
+| :--- | :--- | :--- |
+| [dependencies.py](backend/app/api/dependencies.py) | `backend/app/api/dependencies.py` | Re-exports `get_db` for FastAPI route injection. |
+| [health.py](backend/app/api/routes/health.py) | `backend/app/api/routes/health.py` | `GET /health` — returns service status, name, and version. |
+| [datasets.py](backend/app/api/routes/datasets.py) | `backend/app/api/routes/datasets.py` | `POST /api/datasets/upload`, `GET /api/datasets`, `GET /api/datasets/{dataset_id}`. |
+| [pipelines.py](backend/app/api/routes/pipelines.py) | `backend/app/api/routes/pipelines.py` | `POST/GET /api/pipelines`, `GET/DELETE /api/pipelines/{pipeline_id}`, `POST /api/pipelines/{pipeline_id}/baseline`, `POST /api/pipelines/{pipeline_id}/execute`. |
+| [executions.py](backend/app/api/routes/executions.py) | `backend/app/api/routes/executions.py` | `GET /api/executions` (optional `pipeline_id` filter) and `GET /api/executions/{execution_id}`. |
+
+### Integration Tests (`backend/tests/integration/`)
+
+| File | Path | What It Tests |
+| :--- | :--- | :--- |
+| [test_api.py](backend/tests/integration/test_api.py) | `backend/tests/integration/test_api.py` | Uses isolated in-memory SQLite + temp upload dir; tests `/health`, CSV upload & non-CSV rejection, full pipeline lifecycle (create, duplicate `409`, set baseline, execute clean pass & drifted fail, execution history, delete `204`), invalid config `400`, and `404` responses. |
+
+---
+
+## Phase 5: Celery + Redis Async Workers & Scheduling
+
+Adds asynchronous background execution and recurring Celery Beat scheduling (all changes currently local/uncommitted).
+
+### Workers (`backend/app/workers/`)
+
+| File | Path | Purpose |
+| :--- | :--- | :--- |
+| [celery\_app.py](backend/app/workers/celery_app.py) | `backend/app/workers/celery_app.py` | Configures the `datasentinel` Celery app (Redis broker/backend, JSON serialization, UTC) and Beat schedule for `datasentinel.run_scheduled_pipelines`. |
+| [tasks.py](backend/app/workers/tasks.py) | `backend/app/workers/tasks.py` | Background task execution and periodic schedule dispatching. |
+
+**Key items in `tasks.py`:**
+- `execute_pipeline_task(execution_id)` — Celery task that opens a DB session, calls `run_existing_execution()`, and returns status/duration metadata.
+- `dispatch_due_pipelines(db, now=None, eager=False)` — Finds pipelines with `schedule_enabled=True` whose interval has elapsed, picks the reference (or latest) dataset, creates a pending `Execution`, updates `last_scheduled_at`, and runs it eagerly or queues it via Celery.
+- `run_scheduled_pipelines()` — Celery Beat periodic task wrapper calling `dispatch_due_pipelines()`.
+
+### Updates to Existing Phase 4 Files
+
+| File | What Changed in Phase 5 |
+| :--- | :--- |
+| [config.py](backend/app/config.py) | Added `redis_url` and `celery_beat_interval_seconds` settings. |
+| [entities.py](backend/app/models/entities.py) | Added scheduling columns to `Pipeline` (`schedule_enabled`, `schedule_interval_minutes`, `last_scheduled_at`) and lifecycle fields to `Execution` (`celery_task_id`, `error_message`, `started_at`, `completed_at`). |
+| [api.py](backend/app/schemas/api.py) | Added `ScheduleUpdateRequest` and new scheduling/lifecycle fields on `PipelineResponse` and `ExecutionResponse`. |
+| [pipeline_service.py](backend/app/services/pipeline_service.py) | Added `update_pipeline_schedule()`, `create_pending_execution()`, and `run_existing_execution()` (`pending` → `running` → `passed`/`warning`/`failed`); `execute_pipeline()` now reuses them synchronously. |
+| [pipelines.py](backend/app/api/routes/pipelines.py) | Added `PATCH /api/pipelines/{pipeline_id}/schedule` and `?async_run=true` on `POST /api/pipelines/{pipeline_id}/execute` (returns `202 Accepted` or `503` if Redis/Celery is unavailable). |
+
+### Integration Tests (`backend/tests/integration/`)
+
+| File | Path | What It Tests |
+| :--- | :--- | :--- |
+| [test_workers.py](backend/tests/integration/test_workers.py) | `backend/tests/integration/test_workers.py` | `async_run=true` returning `202` with mocked Celery task ID, `503` handling when Redis is unreachable, `pending` → `passed` execution lifecycle timestamps, and `PATCH /schedule` + `dispatch_due_pipelines` interval logic. |
+
+---
+
+*Next update: Phase 6.*

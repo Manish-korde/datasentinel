@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -10,14 +10,17 @@ from backend.app.schemas.api import (
     ExecutionResponse,
     PipelineCreateRequest,
     PipelineResponse,
+    ScheduleUpdateRequest,
 )
 from backend.app.services.pipeline_service import (
+    create_pending_execution,
     create_pipeline,
     delete_pipeline,
     execute_pipeline,
     get_pipeline,
     list_pipelines,
     set_pipeline_baseline,
+    update_pipeline_schedule,
 )
 
 router = APIRouter(prefix="/api/pipelines", tags=["pipelines"])
@@ -73,6 +76,20 @@ def configure_baseline(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
 
+@router.patch("/{pipeline_id}/schedule", response_model=PipelineResponse)
+def configure_schedule(
+    pipeline_id: str,
+    payload: ScheduleUpdateRequest,
+    db: Session = Depends(get_db),
+):
+    try:
+        return update_pipeline_schedule(db, pipeline_id, payload)
+    except LookupError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+
 @router.post(
     "/{pipeline_id}/execute",
     response_model=ExecutionResponse,
@@ -81,10 +98,36 @@ def configure_baseline(
 def run_pipeline(
     pipeline_id: str,
     payload: ExecutionRequest,
+    response: Response,
+    async_run: bool = Query(
+        default=False,
+        description="When true, queues the job in Celery/Redis and returns 202 pending.",
+    ),
     db: Session = Depends(get_db),
 ):
     try:
-        return execute_pipeline(db, pipeline_id, payload.dataset_id)
+        if not async_run:
+            return execute_pipeline(db, pipeline_id, payload.dataset_id)
+
+        execution = create_pending_execution(db, pipeline_id, payload.dataset_id)
+        try:
+            from backend.app.workers.tasks import execute_pipeline_task
+
+            task = execute_pipeline_task.delay(execution.id)
+            execution.celery_task_id = task.id
+            db.commit()
+            db.refresh(execution)
+        except Exception as exc:
+            execution.status = "failed"
+            execution.error_message = f"Failed to enqueue background task: {exc}"
+            db.commit()
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Celery/Redis broker is unavailable. Start Redis or run with async_run=false.",
+            ) from exc
+
+        response.status_code = status.HTTP_202_ACCEPTED
+        return execution
     except LookupError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except (ValueError, TypeError) as exc:

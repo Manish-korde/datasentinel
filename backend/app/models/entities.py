@@ -6,7 +6,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any
 
-from sqlalchemy import JSON, DateTime, Float, ForeignKey, Integer, String, Text
+from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.app.db.session import Base
@@ -49,6 +49,11 @@ class Pipeline(Base):
         String(36), ForeignKey("datasets.id", ondelete="SET NULL"), nullable=True
     )
 
+    # Phase 5: recurring Celery Beat scheduling configuration.
+    schedule_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    schedule_interval_minutes: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    last_scheduled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_utcnow, onupdate=_utcnow
@@ -71,9 +76,13 @@ class Execution(Base):
     )
 
     status: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    celery_task_id: Mapped[str | None] = mapped_column(String(255), nullable=True, index=True)
     duration_ms: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
     summary: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
     report: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, index=True)
 
     pipeline: Mapped[Pipeline] = relationship("Pipeline", back_populates="executions")

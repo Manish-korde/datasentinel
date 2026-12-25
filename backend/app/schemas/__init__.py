@@ -6,6 +6,7 @@ from backend.app.schemas.api import (
     ExecutionResponse,
     PipelineCreateRequest,
     PipelineResponse,
+    ScheduleUpdateRequest,
     ValidationConfigSchema,
 )
 
@@ -17,5 +18,6 @@ __all__ = [
     "ExecutionResponse",
     "PipelineCreateRequest",
     "PipelineResponse",
+    "ScheduleUpdateRequest",
     "ValidationConfigSchema",
 ]

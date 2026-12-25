@@ -20,5 +20,9 @@ class Settings(BaseSettings):
     # Local directory where uploaded CSV files are stored (replaced/backed by MinIO in Phase 6).
     upload_dir: Path = Path("./data/uploads")
 
+    # Redis broker & result backend for Celery workers (Phase 5).
+    redis_url: str = "redis://localhost:6379/0"
+    celery_beat_interval_seconds: int = 60
+
 
 settings = Settings()
