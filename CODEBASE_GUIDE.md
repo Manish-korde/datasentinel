@@ -12,7 +12,7 @@ Pure Python core engine (`dataclasses`, `enum`, `json`, `pandas`, `numpy`) with 
 
 | File | Path | Purpose |
 | :--- | :--- | :--- |
-| [\_\_init\_\_.py](backend/app/core/__init__.py) | `backend/app/core/__init__.py` | Public entry point for the core engine; re-exports core models, schema classes (`ColumnSchema`, `SchemaBaseline`, `SchemaError`), and `run_quality_pipeline`. |
+| [\_\_init\_\_.py](backend/app/core/__init__.py) | `backend/app/core/__init__.py` | Public entry point for the core engine; re-exports core models, schema classes (`ColumnSchema`, `SchemaBaseline`, `SchemaError`), drift API (`DriftConfig`, `detect_drift`), and `run_quality_pipeline`. |
 | [models.py](backend/app/core/models.py) | `backend/app/core/models.py` | Framework-independent data contracts (enums and frozen dataclasses) shared across all pipeline stages. |
 
 **Key items in `models.py`:**
@@ -76,6 +76,23 @@ Pure Python core engine (`dataclasses`, `enum`, `json`, `pandas`, `numpy`) with 
 
 ---
 
+### Statistical Drift (`backend/app/core/drift/`) — *Phase 3*
+
+| File | Path | Purpose |
+| :--- | :--- | :--- |
+| [\_\_init\_\_.py](backend/app/core/drift/__init__.py) | `backend/app/core/drift/__init__.py` | Re-exports `DriftConfig`, individual drift metric functions, and `detect_drift`. |
+| [detector.py](backend/app/core/drift/detector.py) | `backend/app/core/drift/detector.py` | Statistical distribution drift detection using NumPy, Pandas, and SciPy (KS-test, PSI, Z-score). |
+
+**Key items in `detector.py`:**
+- `DriftConfig` — Thresholds for KS-test (`ks_alpha`, `ks_warn_stat`, `ks_fail_stat`), PSI (`psi_warn_threshold`, `psi_fail_threshold`, `psi_bins`), Z-score (`zscore_warn_threshold`, `zscore_fail_threshold`), `min_sample_size`, and `include_categorical`; validated in `__post_init__`.
+- `compute_ks_test(reference, current)` — Runs SciPy's two-sample Kolmogorov-Smirnov test and returns `(statistic, p_value)`.
+- `compute_numeric_psi(reference, current, bins=10)` — Computes numeric Population Stability Index using reference quantile bins with epsilon smoothing (handles constant references and out-of-range values).
+- `compute_categorical_psi(reference, current)` — Computes categorical PSI across the union of categories with epsilon smoothing.
+- `compute_mean_zscore(reference, current)` — Measures absolute mean shift in reference standard-deviation units; returns `None` if reference has zero variance.
+- `detect_drift(reference_df, current_df, config=None, columns=None)` — Compares compatible shared columns (numeric non-bool and optionally categorical), skips columns below `min_sample_size` (`drift_skipped`), and returns `CheckResult`s for `drift_ks_test`, `drift_psi`, `drift_zscore`, and `drift_categorical_psi`.
+
+---
+
 ### Reporting & Orchestration (`backend/app/core/reporting/`)
 
 | File | Path | Purpose |
@@ -84,7 +101,7 @@ Pure Python core engine (`dataclasses`, `enum`, `json`, `pandas`, `numpy`) with 
 | [reporter.py](backend/app/core/reporting/reporter.py) | `backend/app/core/reporting/reporter.py` | Orchestrates the full end-to-end quality pipeline and serializes reports to disk. |
 
 **Key items in `reporter.py`:**
-- `run_quality_pipeline(source_path, ..., baseline=None)` — Runs `load_csv` → `profile_dataset` → `run_quality_checks` (with optional `SchemaBaseline`), times execution in ms, assigns a UUID and UTC timestamp, captures any `IngestionError` inside `errors` with `status=FAILED`, and returns an `ExecutionReport`.
+- `run_quality_pipeline(source_path, ..., baseline=None, reference_path=None, drift_config=None)` — Runs `load_csv` → `profile_dataset` → `run_quality_checks` (with optional `SchemaBaseline`), optionally loads `reference_path` and appends `detect_drift` results, times execution in ms, assigns a UUID and UTC timestamp, captures any `IngestionError` inside `errors` with `status=FAILED`, and returns an `ExecutionReport`.
 - `write_json_report(report, output_path)` — Creates parent directories if needed and writes `report.to_dict()` as pretty-printed UTF-8 JSON.
 
 ---
@@ -98,6 +115,7 @@ Pure Python core engine (`dataclasses`, `enum`, `json`, `pandas`, `numpy`) with 
 | [test_validation.py](backend/tests/unit/test_validation.py) | `backend/tests/unit/test_validation.py` | Invalid `ValidationConfig` rejection, row-count min/max bounds, missing-value pass/warn/fail & severities, duplicate thresholds, and total check count from `run_quality_checks`. |
 | [test_reporting.py](backend/tests/unit/test_reporting.py) | `backend/tests/unit/test_reporting.py` | Clean pipeline run + JSON serialization, messy dataset failure detection, clean ingestion-error capture inside `ExecutionReport`, and `write_json_report` file output. |
 | [test_schema.py](backend/tests/unit/test_schema.py) | `backend/tests/unit/test_schema.py` | *(Phase 2)* `ColumnSchema` threshold validation, baseline save/load roundtrip & error cases, matching schema pass, added column warn/fail, removed required/optional column fail/warn, logical vs physical type changes, per-column missing-threshold overrides, and pipeline + JSON serialization with a baseline. |
+| [test_drift.py](backend/tests/unit/test_drift.py) | `backend/tests/unit/test_drift.py` | *(Phase 3)* `DriftConfig` validation, KS-test stable vs shifted, numeric/categorical PSI (including constant reference), mean Z-score & zero-variance handling, small-sample skipping, mean+variance shift detection, false-positive rate check on synthetic draws, and pipeline + JSON serialization with `reference_path`. |
 
 ---
 
@@ -114,4 +132,4 @@ Pure Python core engine (`dataclasses`, `enum`, `json`, `pandas`, `numpy`) with 
 
 ---
 
-*Next update: Phase 3 — Statistical Drift / Next Milestone.*
+*Next update: Phase 4.*

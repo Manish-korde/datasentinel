@@ -45,6 +45,7 @@ frontend/.vite/
 npm-debug.log*
 
 # Docker / Local data volumes
+data/
 pgdata/
 redisdata/
 miniodata/
