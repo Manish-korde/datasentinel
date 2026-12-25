@@ -1,0 +1,11 @@
+order_id,customer_region,amount,is_paid
+2001,North,120.50,True
+2002,,85.00,True
+2002,,85.00,True
+2003,East,,False
+2004,West,45.25,True
+2005,North,,True
+2006,South,99.99,True
+2007,East,150.00,False
+2008,,72.40,True
+2009,North,188.60,True

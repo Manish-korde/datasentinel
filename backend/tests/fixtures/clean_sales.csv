@@ -1,0 +1,11 @@
+order_id,customer_region,amount,is_paid
+1001,North,120.50,True
+1002,South,85.00,True
+1003,East,210.75,False
+1004,West,45.25,True
+1005,North,310.00,True
+1006,South,99.99,True
+1007,East,150.00,False
+1008,West,72.40,True
+1009,North,188.60,True
+1010,South,64.10,True
