@@ -1,0 +1,5 @@
+order_id,customer_region,is_paid
+1001,North,True
+1002,South,True
+1003,East,False
+1004,West,True

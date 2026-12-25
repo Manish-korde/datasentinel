@@ -17,6 +17,7 @@ from backend.app.core.models import (
 )
 from backend.app.core.profiling.profiler import profile_dataset
 from backend.app.core.validation.quality_checks import run_quality_checks
+from backend.app.core.validation.schema import SchemaBaseline
 
 
 def _compute_overall_status(checks: list[CheckResult], errors: list[str]) -> CheckStatus:
@@ -45,6 +46,7 @@ def run_quality_pipeline(
     *,
     dataset_name: str | None = None,
     config: ValidationConfig | None = None,
+    baseline: SchemaBaseline | None = None,
     delimiter: str = ",",
     encoding: str | None = None,
 ) -> ExecutionReport:
@@ -67,7 +69,7 @@ def run_quality_pipeline(
     try:
         df = load_csv(path, encoding=encoding, delimiter=delimiter)
         profile = profile_dataset(df)
-        checks = run_quality_checks(profile, effective_config)
+        checks = run_quality_checks(profile, effective_config, baseline=baseline)
     except IngestionError as exc:
         errors.append(str(exc))
 

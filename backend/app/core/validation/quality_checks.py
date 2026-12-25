@@ -1,4 +1,4 @@
-"""Core data quality checks: row count, missing values, and duplicates."""
+"""Core data quality checks: schema drift, row count, missing values, and duplicates."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ from backend.app.core.models import (
     Severity,
     ValidationConfig,
 )
+from backend.app.core.validation.schema import SchemaBaseline, check_schema_drift
 
 
 def check_row_count(profile: DatasetProfile, config: ValidationConfig) -> CheckResult:
@@ -47,24 +48,42 @@ def check_row_count(profile: DatasetProfile, config: ValidationConfig) -> CheckR
 def check_missing_values(
     profile: DatasetProfile,
     config: ValidationConfig,
+    baseline: SchemaBaseline | None = None,
 ) -> list[CheckResult]:
-    """Validate missing value ratio for every column."""
+    """Validate missing value ratio for every column.
+
+    If ``baseline`` defines per-column missing-ratio overrides for a column,
+    those override the global ``config`` thresholds for that column.
+    """
     results: list[CheckResult] = []
     for col in profile.columns:
         ratio = col.null_ratio
-        if ratio > config.max_missing_ratio:
+        warn_threshold = config.warn_missing_ratio
+        fail_threshold = config.max_missing_ratio
+
+        if baseline is not None and col.name in baseline.columns:
+            col_schema = baseline.columns[col.name]
+            if col_schema.warn_missing_ratio is not None:
+                warn_threshold = col_schema.warn_missing_ratio
+            if col_schema.max_missing_ratio is not None:
+                fail_threshold = col_schema.max_missing_ratio
+            # Ensure warn <= fail when only one side is overridden.
+            if warn_threshold > fail_threshold:
+                warn_threshold = fail_threshold
+
+        if ratio > fail_threshold:
             status = CheckStatus.FAILED
             severity = Severity.CRITICAL
             message = (
                 f"Column '{col.name}' missing ratio {ratio:.2%} exceeds "
-                f"failure threshold {config.max_missing_ratio:.2%}."
+                f"failure threshold {fail_threshold:.2%}."
             )
-        elif ratio > config.warn_missing_ratio:
+        elif ratio > warn_threshold:
             status = CheckStatus.WARNING
             severity = Severity.WARNING
             message = (
                 f"Column '{col.name}' missing ratio {ratio:.2%} exceeds "
-                f"warning threshold {config.warn_missing_ratio:.2%}."
+                f"warning threshold {warn_threshold:.2%}."
             )
         else:
             status = CheckStatus.PASSED
@@ -80,8 +99,8 @@ def check_missing_values(
                 column=col.name,
                 observed=ratio,
                 threshold={
-                    "warn": config.warn_missing_ratio,
-                    "fail": config.max_missing_ratio,
+                    "warn": warn_threshold,
+                    "fail": fail_threshold,
                 },
             )
         )
@@ -129,10 +148,14 @@ def check_duplicates(profile: DatasetProfile, config: ValidationConfig) -> Check
 def run_quality_checks(
     profile: DatasetProfile,
     config: ValidationConfig | None = None,
+    baseline: SchemaBaseline | None = None,
 ) -> list[CheckResult]:
-    """Run all Phase 1 quality checks against a dataset profile."""
+    """Run all core quality checks (and optional schema drift checks) on a profile."""
     effective_config = config or ValidationConfig()
-    results: list[CheckResult] = [check_row_count(profile, effective_config)]
-    results.extend(check_missing_values(profile, effective_config))
+    results: list[CheckResult] = []
+    if baseline is not None:
+        results.extend(check_schema_drift(profile, baseline))
+    results.append(check_row_count(profile, effective_config))
+    results.extend(check_missing_values(profile, effective_config, baseline=baseline))
     results.append(check_duplicates(profile, effective_config))
     return results

@@ -12,7 +12,7 @@ Pure Python core engine (`dataclasses`, `enum`, `json`, `pandas`, `numpy`) with 
 
 | File | Path | Purpose |
 | :--- | :--- | :--- |
-| [\_\_init\_\_.py](backend/app/core/__init__.py) | `backend/app/core/__init__.py` | Public entry point for the core engine; re-exports core models and `run_quality_pipeline`. |
+| [\_\_init\_\_.py](backend/app/core/__init__.py) | `backend/app/core/__init__.py` | Public entry point for the core engine; re-exports core models, schema classes (`ColumnSchema`, `SchemaBaseline`, `SchemaError`), and `run_quality_pipeline`. |
 | [models.py](backend/app/core/models.py) | `backend/app/core/models.py` | Framework-independent data contracts (enums and frozen dataclasses) shared across all pipeline stages. |
 
 **Key items in `models.py`:**
@@ -54,14 +54,25 @@ Pure Python core engine (`dataclasses`, `enum`, `json`, `pandas`, `numpy`) with 
 
 | File | Path | Purpose |
 | :--- | :--- | :--- |
-| [\_\_init\_\_.py](backend/app/core/validation/__init__.py) | `backend/app/core/validation/__init__.py` | Re-exports individual check functions and `run_quality_checks`. |
-| [quality_checks.py](backend/app/core/validation/quality_checks.py) | `backend/app/core/validation/quality_checks.py` | Evaluates row-count, missing-value, and duplicate-row rules against a `DatasetProfile`. |
+| [\_\_init\_\_.py](backend/app/core/validation/__init__.py) | `backend/app/core/validation/__init__.py` | Re-exports quality checks, schema classes/errors, and `check_schema_drift`. |
+| [quality_checks.py](backend/app/core/validation/quality_checks.py) | `backend/app/core/validation/quality_checks.py` | Evaluates optional schema drift, row-count, missing-value, and duplicate-row rules against a `DatasetProfile`. |
+| [schema.py](backend/app/core/validation/schema.py) | `backend/app/core/validation/schema.py` | *(Phase 2)* Schema baseline definition, JSON save/load persistence, and schema drift detection. |
 
 **Key items in `quality_checks.py`:**
 - `check_row_count(profile, config)` — Fails if row count is below `min_row_count` or above `max_row_count`; otherwise passes.
-- `check_missing_values(profile, config)` — Checks each column's `null_ratio` against `warn_missing_ratio` and `max_missing_ratio`, returning one `CheckResult` per column.
+- `check_missing_values(profile, config, baseline=None)` — Checks each column's `null_ratio` against global thresholds, or per-column overrides from `baseline` when provided (clamping `warn <= fail` if only one side is overridden).
 - `check_duplicates(profile, config)` — Checks `duplicate_row_ratio` against warning and failure thresholds.
-- `run_quality_checks(profile, config=None)` — Runs all Phase 1 checks (using default `ValidationConfig` if omitted) and returns the combined list of `CheckResult`s.
+- `run_quality_checks(profile, config=None, baseline=None)` — Runs optional `check_schema_drift` (when `baseline` is given), then row-count, missing-value, and duplicate checks.
+
+**Key items in `schema.py`:**
+- `SchemaError` — Typed exception for invalid schema structures, missing baseline files, or bad JSON.
+- `ColumnSchema` — Expected contract for one column (`name`, `dtype`, `inferred_kind`, `required`, optional per-column `warn_missing_ratio`/`max_missing_ratio` validated in `__post_init__`).
+- `SchemaBaseline` — Baseline schema container with `from_profile()`, `from_dataframe()`, `to_dict()`, `from_dict()`, `save()`, and `load()` for JSON persistence.
+- `check_schema_drift(profile, baseline)` — Compares incoming profile against baseline and reports:
+  - `schema_column_removed`: `FAILED` (critical) for required columns, `WARNING` for optional columns.
+  - `schema_column_added`: `WARNING` when `allow_extra_columns=True`, `FAILED` (critical) when `False`.
+  - `schema_type_changed`: `FAILED` (critical) if logical `inferred_kind` changed, `WARNING` if only physical `dtype` changed (same kind).
+  - `schema_drift`: `PASSED` (info) when no drift is detected.
 
 ---
 
@@ -73,7 +84,7 @@ Pure Python core engine (`dataclasses`, `enum`, `json`, `pandas`, `numpy`) with 
 | [reporter.py](backend/app/core/reporting/reporter.py) | `backend/app/core/reporting/reporter.py` | Orchestrates the full end-to-end quality pipeline and serializes reports to disk. |
 
 **Key items in `reporter.py`:**
-- `run_quality_pipeline(source_path, ...)` — Runs `load_csv` → `profile_dataset` → `run_quality_checks`, times execution in ms, assigns a UUID and UTC timestamp, captures any `IngestionError` inside `errors` with `status=FAILED`, and returns an `ExecutionReport`.
+- `run_quality_pipeline(source_path, ..., baseline=None)` — Runs `load_csv` → `profile_dataset` → `run_quality_checks` (with optional `SchemaBaseline`), times execution in ms, assigns a UUID and UTC timestamp, captures any `IngestionError` inside `errors` with `status=FAILED`, and returns an `ExecutionReport`.
 - `write_json_report(report, output_path)` — Creates parent directories if needed and writes `report.to_dict()` as pretty-printed UTF-8 JSON.
 
 ---
@@ -86,6 +97,7 @@ Pure Python core engine (`dataclasses`, `enum`, `json`, `pandas`, `numpy`) with 
 | [test_profiling.py](backend/tests/unit/test_profiling.py) | `backend/tests/unit/test_profiling.py` | Numeric column stats, categorical top values, boolean true/false counts, dataset duplicate detection, and header-only (0-row) DataFrame handling. |
 | [test_validation.py](backend/tests/unit/test_validation.py) | `backend/tests/unit/test_validation.py` | Invalid `ValidationConfig` rejection, row-count min/max bounds, missing-value pass/warn/fail & severities, duplicate thresholds, and total check count from `run_quality_checks`. |
 | [test_reporting.py](backend/tests/unit/test_reporting.py) | `backend/tests/unit/test_reporting.py` | Clean pipeline run + JSON serialization, messy dataset failure detection, clean ingestion-error capture inside `ExecutionReport`, and `write_json_report` file output. |
+| [test_schema.py](backend/tests/unit/test_schema.py) | `backend/tests/unit/test_schema.py` | *(Phase 2)* `ColumnSchema` threshold validation, baseline save/load roundtrip & error cases, matching schema pass, added column warn/fail, removed required/optional column fail/warn, logical vs physical type changes, per-column missing-threshold overrides, and pipeline + JSON serialization with a baseline. |
 
 ---
 
@@ -96,7 +108,10 @@ Pure Python core engine (`dataclasses`, `enum`, `json`, `pandas`, `numpy`) with 
 | [clean_sales.csv](backend/tests/fixtures/clean_sales.csv) | `backend/tests/fixtures/clean_sales.csv` | 10-row valid sales dataset expected to pass all Phase 1 checks. |
 | [messy_sales.csv](backend/tests/fixtures/messy_sales.csv) | `backend/tests/fixtures/messy_sales.csv` | 10-row sales dataset with missing values and duplicate rows to trigger check failures. |
 | [empty.csv](backend/tests/fixtures/empty.csv) | `backend/tests/fixtures/empty.csv` | Zero-byte CSV used to verify empty-file error handling. |
+| [schema_added_col.csv](backend/tests/fixtures/schema_added_col.csv) | `backend/tests/fixtures/schema_added_col.csv` | *(Phase 2)* 4-row sales CSV with an extra `coupon_code` column. |
+| [schema_removed_col.csv](backend/tests/fixtures/schema_removed_col.csv) | `backend/tests/fixtures/schema_removed_col.csv` | *(Phase 2)* 4-row sales CSV missing the `amount` column. |
+| [schema_type_changed.csv](backend/tests/fixtures/schema_type_changed.csv) | `backend/tests/fixtures/schema_type_changed.csv` | *(Phase 2)* 4-row sales CSV where `amount` contains text instead of numbers. |
 
 ---
 
-*Next update: Phase 2 — Schema Baseline & Schema Drift Detection.*
+*Next update: Phase 3 — Statistical Drift / Next Milestone.*

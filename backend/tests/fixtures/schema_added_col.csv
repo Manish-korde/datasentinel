@@ -1,0 +1,5 @@
+order_id,customer_region,amount,is_paid,coupon_code
+1001,North,120.50,True,SAVE10
+1002,South,85.00,True,NONE
+1003,East,210.75,False,SAVE20
+1004,West,45.25,True,NONE
